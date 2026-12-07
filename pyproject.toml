@@ -1,0 +1,31 @@
+[project]
+name = "ai-languages-course-work"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Urtyom-Alyanov", email = "urtyomalyanov@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "aiogram>=3.34.0",
+    "joblib>=1.6.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyside6>=6.12.1",
+    "scikit-learn>=1.9.1",
+]
+
+[project.scripts]
+ai-languages-course-work = "ai_languages_course_work:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "dotenv>=0.9.9",
+    "ty>=1.2.0",
+]
