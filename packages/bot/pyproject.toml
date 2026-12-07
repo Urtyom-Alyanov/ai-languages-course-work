@@ -1,0 +1,20 @@
+[project]
+name = "student-perf-bot"
+version = "0.1.0"
+description = "Telegram-бот (aiogram) для прогноза успеваемости"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "aiogram>=3.34,<4",
+    "python-dotenv>=1.2,<2",
+    "student-perf-core",
+]
+
+[tool.uv.sources]
+student-perf-core = { workspace = true }
+
+[project.scripts]
+student-perf-bot = "student_perf_bot.bot:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"

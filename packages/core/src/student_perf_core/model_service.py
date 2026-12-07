@@ -1,11 +1,14 @@
-from pathlib import Path
-
 import joblib
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-BASE_DIR = Path(__file__).resolve().parent
-MODELS_DIR = BASE_DIR / "models"
+from .paths import MODELS_DIR, RAW_DIR
+
+
+DEFAULT_MODEL_FILES = {
+    "LinearRegression": "linear_regression.joblib",
+    "MLPRegressor": "neural_network_regression.joblib",
+}
 
 
 def load_bundle():
@@ -16,23 +19,22 @@ def load_bundle():
 
 def load_models():
     metadata = joblib.load(MODELS_DIR / "metadata.joblib")
-    return {
-        "LinearRegression": joblib.load(MODELS_DIR / "linear_regression.joblib"),
-        "MLPRegressor": joblib.load(MODELS_DIR / "neural_network_regression.joblib"),
-    }, metadata
+    files = metadata.get("model_files") or DEFAULT_MODEL_FILES
+    models = {
+        name: joblib.load(MODELS_DIR / filename) for name, filename in files.items()
+    }
+    return models, metadata
 
 
 def load_training_data():
-    return pd.read_csv(BASE_DIR / "StudentsPerformance_with_headers_cleared.csv")
+    return pd.read_csv(RAW_DIR / "StudentsPerformance_with_headers_cleared.csv")
 
 
 def test_predictions(model, metadata):
     data = load_training_data()
     X = data[metadata["features"]]
     y = data[metadata["target"]]
-    _, X_test, _, y_test = train_test_split(
-        X, y, test_size=0.3, random_state=42
-    )
+    _, X_test, _, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
     return y_test.to_numpy(), model.predict(X_test)
 
 

@@ -1,31 +1,28 @@
 [project]
 name = "ai-languages-course-work"
 version = "0.1.0"
-description = "Add your description here"
+description = "Прогнозирование успеваемости студентов"
 readme = "README.md"
-authors = [
-    { name = "Urtyom-Alyanov", email = "urtyomalyanov@gmail.com" }
-]
-requires-python = ">=3.13"
+authors = [{ name = "Urtyom-Alyanov", email = "urtyomalyanov@gmail.com" }]
+requires-python = ">=3.13,<3.14"
 dependencies = [
-    "aiogram>=3.34.0",
-    "joblib>=1.6.0",
-    "matplotlib>=3.11.2",
-    "numpy>=2.5.5",
-    "pandas>=3.1.2",
-    "pyside6>=6.12.1",
-    "scikit-learn>=1.9.1",
+    "student-perf-core",
+    "student-perf-gui",
+    "student-perf-bot",
 ]
 
-[project.scripts]
-ai-languages-course-work = "ai_languages_course_work:main"
+[tool.uv.sources]
+student-perf-core = { workspace = true }
+student-perf-gui = { workspace = true }
+student-perf-bot = { workspace = true }
 
-[build-system]
-requires = ["uv_build>=0.13.10,<0.14.0"]
-build-backend = "uv_build"
+[tool.uv.workspace]
+members = ["packages/*"]
 
 [dependency-groups]
 dev = [
-    "dotenv>=0.9.9",
-    "ty>=1.2.0",
+    "ipykernel>=6,<8",
+    "jupyterlab>=4,<5",
+    "matplotlib>=3.11,<4",
+    "ty>=1.2,<2",
 ]

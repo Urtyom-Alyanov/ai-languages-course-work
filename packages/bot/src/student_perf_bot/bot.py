@@ -1,18 +1,23 @@
 import asyncio
 import os
-from pathlib import Path
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.storage.memory import MemoryStorage
-from aiogram.types import BotCommand, KeyboardButton, ReplyKeyboardMarkup, ReplyKeyboardRemove
+from aiogram.types import (
+    BotCommand,
+    KeyboardButton,
+    ReplyKeyboardMarkup,
+    ReplyKeyboardRemove,
+)
 from dotenv import load_dotenv
 
-from model_service import category, load_bundle, metrics_text, predict
+from student_perf_core.model_service import category, load_bundle, metrics_text, predict
+from student_perf_core.paths import ROOT
 
-ENV_PATH = Path(__file__).resolve().parent / ".env"
+ENV_PATH = ROOT / ".env"
 load_dotenv(ENV_PATH)
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
@@ -160,7 +165,9 @@ async def handle_value(message, state):
 
 @dp.message()
 async def unknown_message(message):
-    await message.answer("Отправьте /start, чтобы начать прогноз, или /help для справки.")
+    await message.answer(
+        "Отправьте /start, чтобы начать прогноз, или /help для справки."
+    )
 
 
 async def setup_commands(bot):
@@ -176,14 +183,18 @@ async def setup_commands(bot):
     )
 
 
-async def main():
+async def run() -> None:
     if not BOT_TOKEN:
-        raise SystemExit("Заполните BOT_TOKEN в файле present/.env перед запуском.")
+        raise SystemExit("Заполните BOT_TOKEN в файле .env в корне проекта.")
 
     bot = Bot(token=BOT_TOKEN)
     await setup_commands(bot)
     await dp.start_polling(bot)
 
 
+def main() -> None:
+    asyncio.run(run())
+
+
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()

@@ -1,0 +1,20 @@
+[project]
+name = "student-perf-gui"
+version = "0.1.0"
+description = "Настольное приложение (PySide6 + QML) для прогноза успеваемости"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "numpy>=2.5,<3",
+    "pyside6>=6.12,<7",
+    "student-perf-core",
+]
+
+[tool.uv.sources]
+student-perf-core = { workspace = true }
+
+[project.gui-scripts]
+student-perf-gui = "student_perf_gui.app:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
