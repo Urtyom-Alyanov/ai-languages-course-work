@@ -1,0 +1,10 @@
+.git
+.venv
+__pycache__
+*.pyc
+*.joblib
+.env
+docs
+preparing.ipynb
+loginom
+data/models

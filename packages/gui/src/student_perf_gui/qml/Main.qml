@@ -133,6 +133,7 @@ ApplicationWindow {
                         model: [
                             { title: "Прогноз", glyph: "◈" },
                             { title: "Модели", glyph: "▤" },
+                            { title: "OLAP", glyph: "◫" },
                             { title: "Признаки", glyph: "☰" },
                             { title: "Данные", glyph: "▦" }
                         ]
@@ -164,6 +165,7 @@ ApplicationWindow {
 
                 ForecastPage {}
                 ModelsPage {}
+                OlapPage {}
                 FeaturesPage {}
                 DataPage {}
             }

@@ -15,6 +15,7 @@ from aiogram.types import (
 from dotenv import load_dotenv
 
 from student_perf_core.model_service import category, load_bundle, metrics_text, predict
+from student_perf_core.olap import AGGREGATIONS, aggregate
 from student_perf_core.paths import ROOT
 
 ENV_PATH = ROOT / ".env"
@@ -100,6 +101,7 @@ async def help_command(message):
         "/start — начать прогноз\n"
         "/metrics — метрики моделей\n"
         "/features — список признаков\n"
+        "/olap — OLAP-срез по стипендии\n"
         "/cancel — отменить прогноз\n"
         "/help — эта справка"
     )
@@ -115,6 +117,25 @@ async def features_command(message):
     lines = ["Признаки модели:"]
     for feature in FEATURES:
         lines.append(f"• {METADATA['feature_labels'].get(feature, feature)}")
+    await message.answer("\n".join(lines))
+
+
+@dp.message(Command("olap"))
+async def olap_command(message):
+    target = "Cumulative grade point average in the last semester (/4.00)"
+    cube = aggregate("Scholarship type", target, "mean")
+    lines = [
+        "OLAP-срез: средний CGPA по типу стипендии",
+        "Стипендия | Среднее | Кол-во",
+    ]
+    counts = aggregate("Scholarship type", target, "count")
+    count_by_code = {
+        label: value
+        for label, value in zip(cube["rowLabels"], counts["chartValues"], strict=True)
+    }
+    for label, value in zip(cube["rowLabels"], cube["chartValues"], strict=True):
+        lines.append(f"{label} | {value:.3f} | {int(count_by_code.get(label, 0))}")
+    lines.append("Типы стипендии: 1 — нет, 2 — 25%, 3 — 50%, 4 — 75%, 5 — полная.")
     await message.answer("\n".join(lines))
 
 
@@ -177,6 +198,7 @@ async def setup_commands(bot):
             BotCommand(command="predict", description="Начать прогноз"),
             BotCommand(command="metrics", description="Метрики моделей"),
             BotCommand(command="features", description="Список признаков"),
+            BotCommand(command="olap", description="OLAP-срез по стипендии"),
             BotCommand(command="cancel", description="Отменить прогноз"),
             BotCommand(command="help", description="Справка"),
         ]

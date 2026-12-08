@@ -15,6 +15,12 @@ from student_perf_core.model_service import (
     predict,
     test_predictions,
 )
+from student_perf_core.olap import (
+    AGGREGATIONS,
+    aggregate,
+    available_dimensions,
+    available_measures,
+)
 
 MODEL_TITLES = {
     "LinearRegression": "Линейная регрессия",
@@ -70,6 +76,8 @@ class Backend(QObject):
     importanceChanged = Signal()
     predictionChanged = Signal()
 
+    olapChanged = Signal()
+
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._model, self._metadata = load_bundle()
@@ -96,6 +104,19 @@ class Backend(QObject):
         }
         self._distribution: Distribution = self._build_distribution()
         self._residuals: Residuals = self._build_residuals()
+
+        self._olap_dimensions = available_dimensions(self._data)
+        self._olap_measures = available_measures(self._data)
+        self._olap_aggs = list(AGGREGATIONS.keys())
+        self._olap_row = "Scholarship type" if "Scholarship type" in self._olap_dimensions else self._olap_dimensions[0]
+        self._olap_col = ""  # no column dimension by default
+        self._olap_measure = (
+            "Cumulative grade point average in the last semester (/4.00)"
+            if "Cumulative grade point average in the last semester (/4.00)" in self._olap_measures
+            else self._olap_measures[0]
+        )
+        self._olap_agg = "mean"
+        self._olap_result = self._rebuild_olap()
 
     # --- входные признаки -------------------------------------------------
 
@@ -355,3 +376,80 @@ class Backend(QObject):
     @Property(int, notify=dataChanged)
     def dataTotal(self) -> int:
         return len(self._data)
+
+    # --- OLAP -------------------------------------------------------------
+
+    def _rebuild_olap(self) -> dict:
+        col = self._olap_col or None
+        return aggregate(
+            row_dim=self._olap_row,
+            col_dim=col,
+            measure=self._olap_measure,
+            agg=self._olap_agg,
+            data=self._data,
+        )
+
+    def _refresh_olap(self) -> None:
+        self._olap_result = self._rebuild_olap()
+        self.olapChanged.emit()
+
+    @Property(list, notify=dataChanged)
+    def olapDimensions(self) -> list[str]:
+        return self._olap_dimensions
+
+    @Property(list, notify=dataChanged)
+    def olapMeasures(self) -> list[str]:
+        return self._olap_measures
+
+    @Property(list, notify=dataChanged)
+    def olapAggs(self) -> list[dict[str, str]]:
+        return [{"name": k, "title": v} for k, v in AGGREGATIONS.items()]
+
+    @Property(str, notify=olapChanged)
+    def olapRowDim(self) -> str:
+        return self._olap_row
+
+    @Slot(str)
+    def setOlapRowDim(self, name: str) -> None:
+        if name in self._olap_dimensions and name != self._olap_row:
+            self._olap_row = name
+            if self._olap_col == self._olap_row:
+                self._olap_col = ""
+            self._refresh_olap()
+
+    @Property(str, notify=olapChanged)
+    def olapColDim(self) -> str:
+        return self._olap_col
+
+    @Slot(str)
+    def setOlapColDim(self, name: str) -> None:
+        # empty string means "no column dimension"
+        if name == self._olap_row:
+            name = ""
+        if name != self._olap_col and (name == "" or name in self._olap_dimensions):
+            self._olap_col = name
+            self._refresh_olap()
+
+    @Property(str, notify=olapChanged)
+    def olapMeasure(self) -> str:
+        return self._olap_measure
+
+    @Slot(str)
+    def setOlapMeasure(self, name: str) -> None:
+        if name in self._olap_measures and name != self._olap_measure:
+            self._olap_measure = name
+            self._refresh_olap()
+
+    @Property(str, notify=olapChanged)
+    def olapAgg(self) -> str:
+        return self._olap_agg
+
+    @Slot(str)
+    def setOlapAgg(self, name: str) -> None:
+        if name in self._olap_aggs and name != self._olap_agg:
+            self._olap_agg = name
+            self._refresh_olap()
+
+    @Property(dict, notify=olapChanged)
+    def olap(self) -> dict:
+        return self._olap_result
